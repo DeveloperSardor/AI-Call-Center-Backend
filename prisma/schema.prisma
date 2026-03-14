@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  name       String
+  email      String   @unique
+  phone      String
+  created_at DateTime @default(now())
+  orders     Order[]
+
+  @@map("users")
+}
+
+model Order {
+  id              Int       @id @default(autoincrement())
+  user_id         Int
+  user            User      @relation(fields: [user_id], references: [id])
+  status          String    // e.g., 'processing', 'shipped', 'delivered'
+  total_price     Float
+  delivery_status String    // e.g., 'warehouse', 'on the way', 'delivered'
+  created_at      DateTime  @default(now())
+  payments        Payment[]
+
+  @@map("orders")
+}
+
+model Payment {
+  id         Int      @id @default(autoincrement())
+  order_id   Int
+  order      Order    @relation(fields: [order_id], references: [id])
+  status     String   // e.g., 'paid', 'pending', 'refunded'
+  method     String   // e.g., 'card', 'click', 'payme'
+  amount     Float
+  created_at DateTime @default(now())
+
+  @@map("payments")
+}
